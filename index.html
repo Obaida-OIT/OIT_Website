@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obaida Information Technology | الموقع الرسمي لقناة OIT</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpeg">
+
+    <!-- خطوط جوجل: Cairo و JetBrains Mono لتجربة عربية وتقنية فائقة الوضوح -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Three.js للمشهد الثلاثي الأبعاد التفاعلي -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- ملف التنسيقات المخصص -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="selection:bg-cyan-400 selection:text-slate-950">
+
+    <!-- المشهد الثلاثي الأبعاد الخلفي التفاعلي -->
+    <canvas id="bg-canvas" aria-label="مشهد ثلاثي الأبعاد تفاعلي"></canvas>
+
+    <!-- حاوية التطبيق الرئيسية -->
+    <div class="app-layer flex flex-col justify-between">
+
+        <!-- ========================================================= -->
+        <!-- الشريط العلوي والتبويبات الرئيسية -->
+        <!-- ========================================================= -->
+        <header class="sticky top-0 z-40 cyber-glass-strong border-b border-cyan-500/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+
+                    <!-- شعار وهوية قناة OIT -->
+                    <button type="button" onclick="switchTab('home')" class="flex items-center gap-3 text-right group cursor-pointer focus:outline-none">
+                        <img src="logo.jpeg" alt="شعار OIT" class="w-11 h-11 shrink-0 rounded-full object-contain group-hover:scale-105 transition">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-black text-base sm:text-lg text-white tracking-tight">OIT</span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Obaida Information Technology</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400">البوابة الرسمية للبرامج والشروحات التقنية</p>
+                        </div>
+                    </button>
+
+                    <!-- أزرار الإجراءات السريعة (الصوت + الاشتراك في القناة) -->
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <button type="button" id="audio-toggle-btn" onclick="toggleAudio()" class="px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-300 flex items-center gap-2 transition cursor-pointer" title="تفعيل أو كتم المؤثرات الصوتية">
+                            <i id="audio-icon" class="fa-solid fa-volume-xmark text-slate-400"></i>
+                            <span id="audio-label" class="hidden sm:inline">الصوت متوقف</span>
+                        </button>
+
+                        <a href="https://www.youtube.com/@Obaida_OIT?sub_confirmation=1" target="_blank" rel="noopener noreferrer" onclick="playClick()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-xs sm:text-sm font-black flex items-center gap-2 shadow-[0_0_20px_rgba(225,29,72,0.4)] transition">
+                            <i class="fa-brands fa-youtube text-base"></i>
+                            <span>اشترك في القناة</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- شريط التبويبات الزجاجية -->
+                <nav aria-label="التنقل الرئيسي" class="mt-3 pt-2.5 border-t border-slate-800/70 flex items-center gap-2 overflow-x-auto pb-1">
+                    <button type="button" data-tab="home" onclick="switchTab('home')" class="nav-tab-btn active px-4 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-house text-cyan-400"></i>
+                        <span>الصفحة الرئيسية</span>
+                    </button>
+
+                    <button type="button" data-tab="oit-programs" onclick="switchTab('oit-programs')" class="nav-tab-btn px-4 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-microchip text-emerald-400"></i>
+                        <span>برامج OIT</span>
+                    </button>
+
+                    <button type="button" data-tab="programs" onclick="switchTab('programs')" class="nav-tab-btn px-4 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-boxes-stacked text-purple-400"></i>
+                        <span>برامج</span>
+                    </button>
+
+                    <button type="button" data-tab="articles" onclick="switchTab('articles')" class="nav-tab-btn px-4 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-newspaper text-amber-400"></i>
+                        <span>مقالات</span>
+                    </button>
+
+                    <button type="button" data-tab="videos" onclick="switchTab('videos')" class="nav-tab-btn px-4 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-circle-play text-rose-400"></i>
+                        <span>كل الفيديوهات التعليمية</span>
+                    </button>
+
+                    <button type="button" data-tab="about" onclick="switchTab('about')" class="nav-tab-btn px-4 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-user-astronaut text-cyan-300"></i>
+                        <span>نبذة عن المطور</span>
+                    </button>
+
+                    <button type="button" data-tab="contact" onclick="switchTab('contact')" class="nav-tab-btn px-4 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane text-emerald-300"></i>
+                        <span>تواصل معنا</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- المحتوى الرئيسي للموقع -->
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-12 flex-grow">
+
+            <!-- ========================================================= -->
+            <!-- 1. الصفحة الرئيسية -->
+            <!-- ========================================================= -->
+            <section id="tab-home" class="tab-content space-y-10">
+
+                <!-- شبكة الترحيب والطرفية التفاعلية بالعربية -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+                    <!-- العمود الأيمن: تعريف القناة والوصول السريع -->
+                    <div class="lg:col-span-6 cyber-glass rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6 hud-card">
+                        <div class="space-y-4">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-bold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                <span>منصة OIT الرسمية • من تطوير عبيدة لشقار</span>
+                            </div>
+
+                            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight neon-text-cyan">
+                                مرحباً بكم في موقع <span class="text-transparent bg-clip-text bg-gradient-to-l from-cyan-400 via-purple-400 to-emerald-400">OIT</span>
+                            </h1>
+
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                الوجهة الرسمية لتحميل برمجيات <strong class="text-emerald-300">OIT</strong> المطوّرة محلياً مثل <strong class="text-white">ADKAR OIT</strong> و <strong class="text-white">Tic Tac OIT</strong>، واستعراض الشروحات التقنية المصورة والمقالات والأدوات المفيدة لمستخدمي الحاسوب.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <button type="button" onclick="switchTab('oit-programs')" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow-[0_0_24px_rgba(0,243,255,0.35)] transition cursor-pointer">
+                                <i class="fa-solid fa-download"></i>
+                                <span>استكشف برامج OIT</span>
+                            </button>
+
+                            <button type="button" onclick="switchTab('videos')" class="px-5 py-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-purple-500/40 text-purple-200 font-extrabold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
+                                <i class="fa-brands fa-youtube text-rose-500"></i>
+                                <span>الفيديوهات التعليمية</span>
+                            </button>
+
+                            <a href="https://www.youtube.com/@Obaida_OIT?sub_confirmation=1" target="_blank" rel="noopener noreferrer" onclick="playClick()" class="px-5 py-3 rounded-2xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-200 font-extrabold text-xs sm:text-sm flex items-center gap-2 transition">
+                                <i class="fa-solid fa-bell"></i>
+                                <span>رابط القناة المباشر</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- العمود الأيسر: نافذة الطرفية التفاعلية باللغة العربية -->
+                    <div class="lg:col-span-6 cyber-glass-strong rounded-3xl overflow-hidden flex flex-col justify-between border border-cyan-500/25">
+                        <div>
+                            <!-- شريط عنوان الطرفية -->
+                            <div class="px-4 py-3 bg-slate-950/90 border-b border-slate-800/90 flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-mono text-[11px] font-bold">
+                                    طرفية تفاعلية • OIT SHELL
+                                </span>
+                                <span class="font-mono text-xs text-slate-400" dir="ltr">#~:obaida@oit-core</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-emerald-400/90"></span>
+                                    <span class="w-3 h-3 rounded-full bg-amber-400/90"></span>
+                                    <span class="w-3 h-3 rounded-full bg-rose-500/90"></span>
+                                </div>
+                            </div>
+
+                            <!-- مخرجات الطرفية باللغة العربية -->
+                            <div id="terminal-output" class="p-4 sm:p-5 font-mono text-xs sm:text-sm space-y-2 max-h-64 overflow-y-auto leading-relaxed">
+                                <div class="text-emerald-400 font-bold">$ تشغيل نواة OIT (obaida_oit_universe.exe) ...</div>
+                                <div class="text-cyan-300">[موافق] مرحباً بكم في موقع OIT الرسمي (Obaida Information Technology)!</div>
+                                <div class="text-slate-300">[معلومة] تم تحميل برامج OIT الرسمية، الشروحات التعليمية، والمشهد ثلاثي الأبعاد.</div>
+                                <div class="text-purple-300">[نصيحة] حرك الفأرة أو اسحب الخلفية لتدوير النواة ثلاثية الأبعاد، أو اكتب "مساعدة" بالأسفل.</div>
+                            </div>
+
+                            <!-- سطر إدخال الأوامر العربية -->
+                            <form onsubmit="handleTerminalCommand(event)" class="px-4 sm:px-5 pb-3 flex items-center gap-2 border-t border-slate-800/60 pt-3">
+                                <span class="font-mono text-emerald-400 font-bold select-none">$</span>
+                                <input id="terminal-input" type="text" placeholder="اكتب أمراً مثل: مساعدة ، برامج ، اذكار ، تسريع ، طيف..." class="w-full bg-transparent text-white placeholder-slate-500 font-mono text-xs sm:text-sm focus:outline-none">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs font-bold transition cursor-pointer">
+                                    تنفيذ
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- أزرار التحكم السريعة أسفل الطرفية -->
+                        <div class="px-4 py-3 bg-slate-950/75 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="boostCore3D()" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                                    <i class="fa-solid fa-bolt text-cyan-400"></i>
+                                    <span>تسريع النواة</span>
+                                </button>
+                                <button type="button" onclick="cycleSpectrum3D()" class="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-purple-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                                    <i class="fa-solid fa-palette text-purple-400"></i>
+                                    <span>تغيير الطيف</span>
+                                </button>
+                                <button type="button" onclick="runSystemDiagnostic()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                                    <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                                    <span>فحص النظام</span>
+                                </button>
+                            </div>
+                            <span class="text-[11px] text-slate-400 font-bold">تحكم بنواة 3D</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بطاقات البرامج الرسمية السريعة في الصفحة الرئيسية -->
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5">
+                            <i class="fa-solid fa-rocket text-cyan-400"></i>
+                            <span>أبرز إصدارات OIT الرسمية</span>
+                        </h2>
+                        <button type="button" onclick="switchTab('oit-programs')" class="text-xs sm:text-sm font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 cursor-pointer">
+                            <span>الذهاب إلى قسم برامج OIT</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- بطاقة ADKAR OIT -->
+                        <div class="cyber-glass rounded-3xl p-6 flex flex-col sm:flex-row items-center gap-5 hud-card">
+                            <div class="w-24 h-24 shrink-0 rounded-full bg-gradient-to-b from-emerald-500 to-green-800 border-4 border-emerald-300/70 shadow-[0_0_25px_rgba(16,185,129,0.45)] flex flex-col items-center justify-center text-center p-2 select-none">
+                                <i class="fa-solid fa-moon text-amber-200 text-xs mb-0.5"></i>
+                                <i class="fa-solid fa-book-open text-white text-xl leading-none"></i>
+                                <span class="text-[11px] font-black text-white tracking-wider mt-1 leading-none">ADKAR</span>
+                                <span class="text-[9px] font-mono font-bold text-emerald-100 leading-none mt-0.5">OIT</span>
+                            </div>
+
+                            <div class="flex-1 text-center sm:text-right space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                    <h3 class="text-xl font-black text-white">برنامج ADKAR OIT</h3>
+                                    <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">V1.0 • WINDOWS</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                    أداة ويندوز مجانية وخفيفة من تطوير عبيدة لشقار، تعرض الأذكار والاستغفار تلقائياً على الشاشة لتذكير المستخدم بذكر الله أثناء العمل أو الدراسة دون التأثير على إنتاجيته.
+                                </p>
+                                <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                                    <a href="https://github.com/Obaida-OIT/OIT/releases/download/v1.0/ADKAR_OIT_Setup.V1.0.exe" target="_blank" rel="noopener noreferrer" onclick="playClick(); showToast('جاري بدء تحميل برنامج ADKAR OIT...', 'success')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-2 transition">
+                                        <i class="fa-solid fa-download"></i>
+                                        <span>تحميل ADKAR OIT</span>
+                                    </a>
+                                    <button type="button" onclick="copyLink('https://github.com/Obaida-OIT/OIT/releases/download/v1.0/ADKAR_OIT_Setup.V1.0.exe')" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                                        <i class="fa-regular fa-copy"></i>
+                                        <span>نسخ الرابط</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- بطاقة لعبة Tic Tac OIT -->
+                        <div class="cyber-glass rounded-3xl p-6 flex flex-col sm:flex-row items-center gap-5 hud-card">
+                            <div class="w-24 h-24 shrink-0 rounded-3xl bg-gradient-to-br from-purple-600/35 via-cyan-500/20 to-slate-900 border-2 border-purple-400/50 shadow-[0_0_25px_rgba(157,0,255,0.3)] flex flex-col items-center justify-center gap-1 select-none">
+                                <div class="flex items-center gap-2 font-mono font-black text-lg">
+                                    <span class="text-cyan-300">X</span>
+                                    <span class="text-purple-400">O</span>
+                                </div>
+                                <span class="text-[10px] font-mono font-bold text-purple-200 tracking-tight">TIC TAC OIT</span>
+                            </div>
+
+                            <div class="flex-1 text-center sm:text-right space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                    <h3 class="text-xl font-black text-white">لعبة Tic Tac OIT</h3>
+                                    <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">V1.0 • GAME</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                    إصدار لعبة X-O الرسمي من تطوير Obaida Information Technology لنظام ويندوز بتصميم أنيق وسريع للتسلية وتحدي الأصدقاء.
+                                </p>
+                                <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                                    <a href="https://github.com/Obaida-OIT/Tic-Tac-OIT/releases/download/v1.0/TicTacOIT_V1.0_Setup.exe" target="_blank" rel="noopener noreferrer" onclick="playClick(); showToast('جاري بدء تحميل لعبة Tic Tac OIT...', 'success')" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs flex items-center gap-2 transition">
+                                        <i class="fa-solid fa-gamepad"></i>
+                                        <span>تحميل Tic Tac OIT</span>
+                                    </a>
+                                    <button type="button" onclick="copyLink('https://github.com/Obaida-OIT/Tic-Tac-OIT/releases/download/v1.0/TicTacOIT_V1.0_Setup.exe')" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                                        <i class="fa-regular fa-copy"></i>
+                                        <span>نسخ الرابط</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم الفيديوهات التعليمية الثلاثة في الصفحة الرئيسية -->
+                <div class="space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5">
+                                <i class="fa-brands fa-youtube text-rose-500"></i>
+                                <span>فيديوهات تعليمية مميزة في الصفحة الرئيسية</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1">شروحات مباشرة من قناة OIT (Obaida Information Technology)</p>
+                        </div>
+                        <button type="button" onclick="switchTab('videos')" class="text-xs sm:text-sm font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 cursor-pointer">
+                            <span>عرض كل الفيديوهات التعليمية</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                    </div>
+
+                    <div id="home-featured-videos" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 2. قسم برامج OIT -->
+            <!-- ========================================================= -->
+            <section id="tab-oit-programs" class="tab-content hidden space-y-8">
+                <div class="cyber-glass rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-mono text-emerald-400 font-bold">OFFICIAL OIT SOFTWARE REPOSITORY</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">برامج OIT الرسمية</h2>
+                        <p class="text-sm text-slate-300 mt-1">جميع البرمجيات والألعاب المطوّرة خصيصاً تحت هوية OIT (Obaida Information Technology) بروابط تحميل مباشرة.</p>
+                    </div>
+                    <span class="px-4 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-black">
+                        روابط GitHub موثقة ومباشرة
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- بطاقة ADKAR OIT التفصيلية -->
+                    <div class="cyber-glass rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-6 hud-card">
+                        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
+                            <div class="w-28 h-28 shrink-0 rounded-full bg-gradient-to-b from-emerald-500 via-emerald-600 to-green-900 border-4 border-emerald-300/80 shadow-[0_0_30px_rgba(16,185,129,0.45)] flex flex-col items-center justify-center text-center p-2 select-none">
+                                <i class="fa-solid fa-moon text-amber-200 text-xs mb-0.5"></i>
+                                <i class="fa-solid fa-book-open text-white text-2xl leading-none"></i>
+                                <span class="text-xs font-black text-white tracking-wider mt-1 leading-none">ADKAR</span>
+                                <span class="text-[10px] font-mono font-bold text-emerald-100 leading-none mt-0.5">OIT</span>
+                            </div>
+
+                            <div class="space-y-2.5 text-center sm:text-right">
+                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                    <h3 class="text-2xl font-black text-white">ADKAR OIT</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">الإصدار V1.0</span>
+                                </div>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    برنامج ADKAR OIT هو أداة ويندوز مجانية وخفيفة من تطوير عبيدة لشقار، تعرض الأذكار والاستغفار تلقائياً على الشاشة لتذكير المستخدم بذكر الله أثناء العمل أو الدراسة دون التأثير على إنتاجيته.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+                            <span class="text-xs font-mono text-slate-400">ADKAR_OIT_Setup.V1.0.exe</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="copyLink('https://github.com/Obaida-OIT/OIT/releases/download/v1.0/ADKAR_OIT_Setup.V1.0.exe')" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+                                    نسخ الرابط
+                                </button>
+                                <a href="https://github.com/Obaida-OIT/OIT/releases/download/v1.0/ADKAR_OIT_Setup.V1.0.exe" target="_blank" rel="noopener noreferrer" onclick="playClick(); showToast('جاري تحميل ADKAR OIT V1.0...', 'success')" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.35)] transition">
+                                    <i class="fa-solid fa-download"></i>
+                                    <span>Download ADKAR OIT</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة لعبة Tic Tac OIT التفصيلية -->
+                    <div class="cyber-glass rounded-3xl p-6 sm:p-7 flex flex-col justify-between space-y-6 hud-card">
+                        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
+                            <div class="w-28 h-28 shrink-0 rounded-3xl bg-gradient-to-br from-purple-600/40 via-cyan-500/20 to-slate-950 border-2 border-purple-400/60 shadow-[0_0_30px_rgba(157,0,255,0.35)] flex flex-col items-center justify-center gap-1.5 select-none">
+                                <div class="flex items-center gap-2.5 font-mono font-black text-2xl">
+                                    <span class="text-cyan-300">X</span>
+                                    <span class="text-purple-400">O</span>
+                                </div>
+                                <span class="text-[11px] font-mono font-bold text-purple-200">TIC TAC OIT</span>
+                            </div>
+
+                            <div class="space-y-2.5 text-center sm:text-right">
+                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                    <h3 class="text-2xl font-black text-white">لعبة Tic Tac OIT</h3>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-purple-500/20 text-purple-300 border border-purple-400/30">الإصدار V1.0</span>
+                                </div>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    لعبة Tic Tac OIT الرسمية لنظام ويندوز من إنتاج OIT، مصممة بواجهة خفيفة وسريعة للاستمتاع بلعبة إكس-أو على جهازك.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+                            <span class="text-xs font-mono text-slate-400">TicTacOIT_V1.0_Setup.exe</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="copyLink('https://github.com/Obaida-OIT/Tic-Tac-OIT/releases/download/v1.0/TicTacOIT_V1.0_Setup.exe')" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer">
+                                    نسخ الرابط
+                                </button>
+                                <a href="https://github.com/Obaida-OIT/Tic-Tac-OIT/releases/download/v1.0/TicTacOIT_V1.0_Setup.exe" target="_blank" rel="noopener noreferrer" onclick="playClick(); showToast('جاري تحميل لعبة Tic Tac OIT...', 'success')" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-[0_0_20px_rgba(157,0,255,0.35)] transition">
+                                    <i class="fa-solid fa-download"></i>
+                                    <span>تحميل لعبة Tic Tac OIT</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 3. قسم برامج -->
+            <!-- ========================================================= -->
+            <section id="tab-programs" class="tab-content hidden space-y-8">
+                <div class="cyber-glass rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-mono text-purple-400 font-bold">SOFTWARE DIRECTORY & TOOLS • +50 APPS</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">قائمة البرامج الشاملة</h2>
+                        <p class="text-sm text-slate-300 mt-1">أكثر من 50 برنامجاً مقسماً حسب الفئات (برامج المونتاج، برامج المكتب، وغيرها) مع روابط الموقع الرسمي وزر التحميل المباشر.</p>
+                    </div>
+                </div>
+
+                <!-- شريط البحث وتصفية الأقسام والعداد -->
+                <div class="cyber-glass rounded-3xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input id="program-search-input" type="text" oninput="renderProgramsGrid()" placeholder="ابحث عن برنامج مثل: Premiere, CapCut, Word, Excel, Blender, OBS..." class="w-full pr-11 pl-4 py-3 rounded-2xl bg-slate-950/85 border border-slate-700/80 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                        </div>
+                        <div id="programs-count-badge" class="px-4 py-3 rounded-2xl bg-slate-950/85 border border-cyan-500/25 text-cyan-300 font-mono text-xs font-bold flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>جاري التحميل...</span>
+                        </div>
+                    </div>
+
+                    <div id="program-category-filters" class="flex items-center gap-2 overflow-x-auto pb-1">
+                        <button type="button" data-category="all" onclick="selectProgramCategory('all')" class="prog-filter-btn active px-4 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-white text-xs font-black whitespace-nowrap transition cursor-pointer">
+                            الكل
+                        </button>
+                        <button type="button" data-category="برامج المونتاج" onclick="selectProgramCategory('برامج المونتاج')" class="prog-filter-btn px-4 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 text-xs font-bold whitespace-nowrap transition cursor-pointer">
+                            برامج المونتاج
+                        </button>
+                        <button type="button" data-category="برامج المكتب" onclick="selectProgramCategory('برامج المكتب')" class="prog-filter-btn px-4 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 text-xs font-bold whitespace-nowrap transition cursor-pointer">
+                            برامج المكتب
+                        </button>
+                        <button type="button" data-category="التصميم والرسوميات" onclick="selectProgramCategory('التصميم والرسوميات')" class="prog-filter-btn px-4 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 text-xs font-bold whitespace-nowrap transition cursor-pointer">
+                            التصميم والرسوميات
+                        </button>
+                        <button type="button" data-category="المتصفحات والإنترنت" onclick="selectProgramCategory('المتصفحات والإنترنت')" class="prog-filter-btn px-4 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 text-xs font-bold whitespace-nowrap transition cursor-pointer">
+                            المتصفحات والإنترنت
+                        </button>
+                        <button type="button" data-category="البرمجة والتطوير" onclick="selectProgramCategory('البرمجة والتطوير')" class="prog-filter-btn px-4 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 text-xs font-bold whitespace-nowrap transition cursor-pointer">
+                            البرمجة والتطوير
+                        </button>
+                        <button type="button" data-category="الأمن والصيانة والملفات" onclick="selectProgramCategory('الأمن والصيانة والملفات')" class="prog-filter-btn px-4 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 text-xs font-bold whitespace-nowrap transition cursor-pointer">
+                            الأمن والصيانة والملفات
+                        </button>
+                        <button type="button" data-category="الصوتيات والمحاكيات" onclick="selectProgramCategory('الصوتيات والمحاكيات')" class="prog-filter-btn px-4 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 text-xs font-bold whitespace-nowrap transition cursor-pointer">
+                            الصوتيات والمحاكيات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- شبكة البرامج -->
+                <div id="programs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 4. قسم مقالات -->
+            <!-- ========================================================= -->
+            <section id="tab-articles" class="tab-content hidden space-y-8">
+                <div class="cyber-glass rounded-3xl p-6 sm:p-8">
+                    <span class="text-xs font-mono text-amber-400 font-bold">TECHNICAL ARTICLES & GUIDES</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">مقالات OIT</h2>
+                    <p class="text-sm text-slate-300 mt-1">مقالات تقنية وإرشادات عملية حول البرامج، الأذكار على الحاسوب، والمحاكيات وأدوات المتصفح.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <article class="cyber-glass rounded-3xl p-6 flex flex-col justify-between space-y-4 hud-card">
+                        <div class="space-y-3">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 text-xl">
+                                <i class="fa-solid fa-book-quran"></i>
+                            </div>
+                            <span class="text-[11px] font-mono text-emerald-400 block">ADKAR OIT • WINDOWS</span>
+                            <h3 class="text-lg font-black text-white leading-snug">كيف تجعل جهازك يذكّرك بالأذكار تلقائياً دون إزعاج؟</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                نظرة عملية على فكرة برنامج ADKAR OIT الخفيف الذي يعرض الأذكار والاستغفار بشكل منظم أثناء العمل أو الدراسة على نظام ويندوز.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                            <span class="text-xs text-slate-400">بقلم: عبيدة لشقار</span>
+                            <button type="button" onclick="switchTab('oit-programs')" class="text-xs font-black text-emerald-400 hover:text-emerald-300 cursor-pointer">
+                                تحميل البرنامج ←
+                            </button>
+                        </div>
+                    </article>
+
+                    <article class="cyber-glass rounded-3xl p-6 flex flex-col justify-between space-y-4 hud-card">
+                        <div class="space-y-3">
+                            <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300 text-xl">
+                                <i class="fa-solid fa-qrcode"></i>
+                            </div>
+                            <span class="text-[11px] font-mono text-cyan-400 block">GOOGLE CHROME • PRODUCTIVITY</span>
+                            <h3 class="text-lg font-black text-white leading-snug">إنشاء رموز QR للمواقع والحسابات بضغطة زر في كروم</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                دليل سريع لتوليد رمز QR لأي رابط أو حساب تواصل اجتماعي مباشرة من متصفح جوجل كروم ومشاركته بسهولة.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                            <span class="text-xs text-slate-400">شرح مصور متوفر</span>
+                            <button type="button" onclick="openVideoModalById('X6CR-XvuF60', 'طريقة إنشاء رمز QR لأي حساب تواصل اجتماعي أو موقع بضغطة زر في جوجل كروم!', 'https://www.youtube.com/watch?v=X6CR-XvuF60')" class="text-xs font-black text-cyan-400 hover:text-cyan-300 cursor-pointer">
+                                مشاهدة الشرح ←
+                            </button>
+                        </div>
+                    </article>
+
+                    <article class="cyber-glass rounded-3xl p-6 flex flex-col justify-between space-y-4 hud-card">
+                        <div class="space-y-3">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center text-purple-300 text-xl">
+                                <i class="fa-solid fa-desktop"></i>
+                            </div>
+                            <span class="text-[11px] font-mono text-purple-400 block">WINDOWS 10 & 11 • EMULATORS</span>
+                            <h3 class="text-lg font-black text-white leading-snug">تثبيت وتشغيل محاكي BlueStacks 5 على ويندوز 10 و11</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                خطوات واضحة لتحميل وتثبيت محاكي أندرويد BlueStacks 5 على الحاسوب مع شرح مفصل متاح على القناة.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                            <span class="text-xs text-slate-400">شرح خطوة بخطوة</span>
+                            <button type="button" onclick="openVideoModalById('aDbDYoiVwKA', 'طريقة تحميل وتثبيت محاكي 5 BlueStacks على ويندوز 10 و 11 (شرح كامل خطوة بخطوة)', 'https://youtu.be/aDbDYoiVwKA')" class="text-xs font-black text-purple-400 hover:text-purple-300 cursor-pointer">
+                                مشاهدة الشرح ←
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 5. قسم كل الفيديوهات التعليمية -->
+            <!-- ========================================================= -->
+            <section id="tab-videos" class="tab-content hidden space-y-8">
+                <div class="cyber-glass rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-mono text-rose-400 font-bold">ALL EDUCATIONAL VIDEOS • Obaida Information Technology</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">كل الفيديوهات التعليمية</h2>
+                        <p class="text-sm text-slate-300 mt-1">جميع الفيديوهات التعليمية المضافة في الموقع مع إمكانية المعاينة أو الفتح المباشر على قناة يوتيوب.</p>
+                    </div>
+                    <a href="https://www.youtube.com/@Obaida_OIT?sub_confirmation=1" target="_blank" rel="noopener noreferrer" onclick="playClick()" class="px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs sm:text-sm flex items-center gap-2 transition">
+                        <i class="fa-brands fa-youtube text-base"></i>
+                        <span>زيارة قناة OIT</span>
+                    </a>
+                </div>
+
+                <div id="all-videos-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 6. قسم نبذة عن المطور -->
+            <!-- ========================================================= -->
+            <section id="tab-about" class="tab-content hidden space-y-8">
+                <div class="cyber-glass rounded-3xl p-6 sm:p-8 space-y-7 hud-card">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5 border-b border-slate-800/80 pb-6">
+                        <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-cyan-500/25 to-purple-600/25 border border-cyan-400/40 flex items-center justify-center text-cyan-300 text-3xl font-black shrink-0">
+                            <i class="fa-solid fa-code"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-mono text-cyan-400 font-bold">ABOUT THE DEVELOPER & CREATOR</span>
+                            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">نبذة عن المطور — عبيدة لشقار (Obaida Information Technology)</h2>
+                            <p class="text-sm text-slate-300 mt-1">مطور ومؤسس منصة OIT — شغف رقمي يتجاوز الحدود.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6 text-slate-200 text-sm sm:text-base leading-relaxed">
+                        <div class="p-5 sm:p-6 rounded-2xl bg-slate-950/65 border border-cyan-500/20 space-y-3">
+                            <h3 class="text-lg sm:text-xl font-black text-cyan-300">🖥️ من أنا؟ شغف رقمي يتجاوز الحدود</h3>
+                            <p>👋 مرحباً بكم في مساحتي الرقمية المخصصة لعالم التكنولوجيا.</p>
+                            <p>
+                                أنا عبيدة لشقار، مطور ومؤسس هذه المنصة، كنب أبلغ من العمر 12 عاماً حين صممت هذا الموقع الالكتروني. قد يبدو هذا العمر صغيراً للبعض في ميدان التقنية، لكنني أؤمن تماماً بأن الشغف لا يحده عُمر، وأن الإبداع الرقمي ينبثق من لحظة الفضول الأولى. بدأت رحلتي بدافع استكشاف خفايا الحواسيب، والبرمجيات، والشبكات، وسرعان ما تطور هذا الفضول ليصبح التزاماً يومياً بالتعلم المستمر، والتجربة، والابتكار في علوم المعلوميات والتكنولوجيا.
+                            </p>
+                        </div>
+
+                        <div class="p-5 sm:p-6 rounded-2xl bg-slate-950/65 border border-rose-500/20 space-y-3">
+                            <h3 class="text-lg sm:text-xl font-black text-rose-300">🎥 واجهة المنصة : نافذتي التقنية على يوتيوب</h3>
+                            <p>
+                                لأن قيمة المعرفة تكتمل بمشاركتها، أسست قناتي الرسمية على يوتيوب OIT - YouTube لتكون الدليل المرئي والقلب النابض لهذا الموقع، لذا حرصت على دمجها مباشرة في الواجهة الأمامية لتكون أول ما يرحب بكم. من خلال المحتوى الإبداعي في المقدمة، أقدم لكم :
+                            </p>
+                            <ul class="space-y-2 pr-2">
+                                <li><strong class="text-cyan-300">شروحات تطبيقية :</strong> تبسيط المفاهيم البرمجية والتقنية المعقدة بأسلوب سلس ومفهوم للجميع.</li>
+                                <li><strong class="text-emerald-300">حلول برمجية وأمنية :</strong> إرشادات متقدمة لحماية الأنظمة، وفهم بنية الشبكات، ومعالجة المشكلات التقنية.</li>
+                                <li><strong class="text-purple-300">توثيق رحلتي التنموية :</strong> مشاركة كواليس تجاربي الشخصية وتطوير مهاراتي خطوة بخطوة في عالم المعلوميات.</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-5 sm:p-6 rounded-2xl bg-slate-950/65 border border-purple-500/20 space-y-3">
+                            <h3 class="text-lg sm:text-xl font-black text-purple-300">🌐 رؤيتنا ورسالتنا الرقمية</h3>
+                            <p>
+                                لم أرد لهذا الموقع أن يكون مجرد صفحة تعريفية شخصية، بل صممته ليكون منصة متكاملة ومرجعاً علمياً لكل شغوف بمجالات البرمجة، والذكاء الاصطناعي، والتقنيات الحديثة. إن هدفي الأسمى هو إثبات كفاءة الجيل الجديد وقدرته على الابتكار وصناعة محتوى تقني هادف يواكب التسارع الرقمي المستقبلي. بزيارتكم للموقع وتفاعلكم مع المحتوى، أنتم لا تتصفحون مواد تقنية فحسب، بل تصبحون شركاء حقيقيين في مسيرتي الطموحة نحو الريادة في عالم تكنولوجيا المعلومات.
+                            </p>
+                        </div>
+
+                        <div class="p-5 sm:p-6 rounded-2xl bg-slate-950/65 border border-amber-500/20 space-y-3">
+                            <h3 class="text-lg sm:text-xl font-black text-amber-300">✨ دعوة للانضمام والاتصال</h3>
+                            <p>
+                                يسعدني ويشرفني جداً أن تكونوا جزءاً من هذا الطموح ؛ أدعوكم لمشاهدة المقاطع المثبتة في واجهة الموقع، والاشتراك في القناة الرسمية وتفعيل التنبيهات لتصلكم أحدث الدروس التقنية فور صدورها. شكراً لدعمكم الراقي وثقتكم المستمرة.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================================= -->
+            <!-- 7. قسم تواصل معنا -->
+            <!-- ========================================================= -->
+            <section id="tab-contact" class="tab-content hidden space-y-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 cyber-glass rounded-3xl p-6 sm:p-8 space-y-5">
+                        <span class="text-xs font-mono text-emerald-400 font-bold">GET IN TOUCH</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">تواصل معنا</h2>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            للاستفسارات، الاقتراحات، أو مشاركة ملاحظاتك حول برامج <strong class="text-white">OIT</strong> والشروحات المنشورة على القناة وعبر منصات التواصل الرسمية.
+                        </p>
+
+                        <div class="space-y-3 pt-2">
+                            <a href="https://www.youtube.com/@Obaida_OIT?sub_confirmation=1" target="_blank" rel="noopener noreferrer" onclick="playClick()" class="p-4 rounded-2xl bg-slate-950/75 hover:bg-slate-900 border border-rose-500/30 flex items-center justify-between transition">
+                                <div class="flex items-center gap-3">
+                                    <i class="fa-brands fa-youtube text-2xl text-rose-500"></i>
+                                    <div>
+                                        <div class="text-sm font-black text-white">قناة OIT</div>
+                                        <div class="text-xs font-mono text-slate-400">@Obaida_OIT</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-up-left text-rose-400"></i>
+                            </a>
+
+                            <a href="https://www.instagram.com/obaida.oit/?hl=ar#" target="_blank" rel="noopener noreferrer" onclick="playClick()" class="p-4 rounded-2xl bg-slate-950/75 hover:bg-slate-900 border border-pink-500/35 flex items-center justify-between transition">
+                                <div class="flex items-center gap-3">
+                                    <i class="fa-brands fa-instagram text-2xl text-pink-400"></i>
+                                    <div>
+                                        <div class="text-sm font-black text-white">حساب إنستغرام الرسمي</div>
+                                        <div class="text-xs font-mono text-slate-400">@obaida.oit</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-up-left text-pink-400"></i>
+                            </a>
+
+                            <a href="https://github.com/Obaida-OIT" target="_blank" rel="noopener noreferrer" onclick="playClick()" class="p-4 rounded-2xl bg-slate-950/75 hover:bg-slate-900 border border-cyan-500/30 flex items-center justify-between transition">
+                                <div class="flex items-center gap-3">
+                                    <i class="fa-brands fa-github text-2xl text-cyan-400"></i>
+                                    <div>
+                                        <div class="text-sm font-black text-white">مستودعات GitHub الرسمية</div>
+                                        <div class="text-xs font-mono text-slate-400">github.com/Obaida-OIT</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-up-left text-cyan-400"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 cyber-glass rounded-3xl p-6 sm:p-8">
+                        <form id="contact-form" action="https://formsubmit.co/ajax/obaidaoit@gmail.com" method="POST" onsubmit="handleContactSubmit(event)" class="space-y-4">
+                            <input type="hidden" name="_subject" value="رسالة جديدة من موقع OIT">
+                            <input type="hidden" name="_template" value="table">
+                            <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+                            <h3 class="text-xl font-black text-white mb-2">إرسال رسالة مباشرة</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">الاسم</label>
+                                    <input type="text" name="name" required maxlength="100" autocomplete="name" placeholder="اكتب اسمك" class="w-full px-4 py-3 rounded-2xl bg-slate-950/80 border border-slate-700/80 text-white text-sm focus:outline-none focus:border-cyan-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-300 mb-1.5">البريد الإلكتروني</label>
+                                    <input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="name@example.com" class="w-full px-4 py-3 rounded-2xl bg-slate-950/80 border border-slate-700/80 text-white text-sm focus:outline-none focus:border-cyan-400">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1.5">الموضوع</label>
+                                <input type="text" name="subject" required maxlength="150" placeholder="موضوع الرسالة أو البرنامج" class="w-full px-4 py-3 rounded-2xl bg-slate-950/80 border border-slate-700/80 text-white text-sm focus:outline-none focus:border-cyan-400">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1.5">نص الرسالة</label>
+                                <textarea name="message" rows="4" required maxlength="5000" placeholder="اكتب رسالتك أو اقتراحك هنا..." class="w-full px-4 py-3 rounded-2xl bg-slate-950/80 border border-slate-700/80 text-white text-sm focus:outline-none focus:border-cyan-400"></textarea>
+                            </div>
+                            <button type="submit" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-sm flex items-center gap-2 transition cursor-pointer">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>إرسال الرسالة</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- التذييل السفلي -->
+        <!-- ========================================================= -->
+        <footer class="cyber-glass-strong border-t border-slate-800/80 mt-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+                <div class="flex items-center gap-2">
+                    <span class="font-black text-white">OIT (Obaida Information Technology)</span>
+                    <span>•</span>
+                    <span>جميع الحقوق محفوظة © 2026</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="https://www.youtube.com/@Obaida_OIT?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="hover:text-rose-400 transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-youtube"></i>
+                        <span>يوتيوب</span>
+                    </a>
+                    <a href="https://www.instagram.com/obaida.oit/?hl=ar#" target="_blank" rel="noopener noreferrer" class="hover:text-pink-400 transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-instagram"></i>
+                        <span>إنستغرام</span>
+                    </a>
+                    <a href="https://github.com/Obaida-OIT" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400 transition flex items-center gap-1.5">
+                        <i class="fa-brands fa-github"></i>
+                        <span>GitHub</span>
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- نافذة معاينة الفيديو -->
+    <!-- ========================================================= -->
+    <div id="video-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="cyber-glass-strong rounded-3xl max-w-2xl w-full p-6 space-y-5 border border-cyan-400/30">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono text-rose-400 font-bold">YOUTUBE TUTORIAL PREVIEW</span>
+                    <h3 id="modal-vid-title" class="text-lg sm:text-xl font-black text-white mt-1 leading-snug"></h3>
+                </div>
+                <button type="button" onclick="closeVideoModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <p id="modal-vid-subtitle" class="text-xs sm:text-sm text-slate-300 leading-relaxed p-4 rounded-2xl bg-slate-950/75 border border-slate-800"></p>
+
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+                <button type="button" onclick="closeVideoModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition cursor-pointer">
+                    إغلاق
+                </button>
+                <a id="modal-vid-yt-link" href="https://www.youtube.com/@Obaida_OIT?sub_confirmation=1" target="_blank" rel="noopener noreferrer" onclick="playClick()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black flex items-center gap-2 transition">
+                    <i class="fa-brands fa-youtube text-base"></i>
+                    <span>فتح الفيديو على يوتيوب</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- حاوية إشعارات الواجهة -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <!-- الملف البرمجي الرئيسي -->
+    <script src="script.js"></script>
+</body>
+</html>
