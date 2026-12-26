@@ -64,7 +64,7 @@ const ALL_CHANNEL_VIDEOS = [
     { id: 'X6CR-XvuF60', badge: 'فيديو تعليمي #01 • Obaida Information Technology', title: 'طريقة إنشاء رمز QR لأي حساب تواصل اجتماعي أو موقع بضغطة زر في جوجل كروم!', url: 'https://www.youtube.com/watch?v=X6CR-XvuF60' },
     { id: '-8EyFACAczk', badge: 'فيديو تعليمي #02 • Obaida Information Technology', title: 'حلقة تعليمية من قناة OIT (-8EyFACAczk)', url: 'https://www.youtube.com/watch?v=-8EyFACAczk' },
     { id: 'PLb0TV1urAc', badge: 'فيديو تعليمي #03 • Obaida Information Technology', title: 'حلقة تعليمية من قناة OIT (PLb0TV1urAc)', url: 'https://www.youtube.com/watch?v=PLb0TV1urAc' },
-    { id: 'k71-zaVZm74', badge: 'فيديو تعليمي #04 • Obaida Information Technology', title: 'رسميًا إطلاق برنامج ADKAR OIT 🚀 | شرح البرنامج ومميزاته ( قناة OIT) 🔥', url: 'https://www.youtube.com/watch?v=k71-zaVZm74' },
+    { id: 'k71-zaVZm74', badge: 'فيديو تعليمي #04 • Obaida Information Technology', title: 'رسميًا إطلاق برنامج ADKAR OIT 🚀 | شرح البرنامج ومميزاته ( قناة OIT) 🔥', url: 'https://youtu.be/k71-zaVZm74' },
     { id: 'tc9oTPOAxes', badge: 'فيديو تعليمي #05 • Obaida Information Technology', title: 'حلقة تعليمية من قناة OIT (tc9oTPOAxes)', url: 'https://www.youtube.com/watch?v=tc9oTPOAxes' },
     { id: 'i4aARzjDbMQ', badge: 'فيديو تعليمي #06 • Obaida Information Technology', title: 'حلقة تعليمية من قناة OIT (i4aARzjDbMQ)', url: 'https://www.youtube.com/watch?v=i4aARzjDbMQ' },
     { id: 'JLxMEO7NjOY', badge: 'فيديو تعليمي #07 • Obaida Information Technology', title: 'حلقة تعليمية من قناة OIT (JLxMEO7NjOY)', url: 'https://www.youtube.com/watch?v=JLxMEO7NjOY' },
@@ -106,7 +106,6 @@ const STORAGE_PROGRAMS_KEY = 'obaida_oit_programs_v2';
 let activeProgramCategory = 'all';
 
 const DEFAULT_PROGRAMS = [
-    // --- برامج المونتاج (10 برامج) ---
     {
         id: 'premiere-pro',
         name: 'Adobe Premiere Pro',
@@ -207,8 +206,6 @@ const DEFAULT_PROGRAMS = [
         officialUrl: 'https://handbrake.fr/',
         downloadUrl: 'https://handbrake.fr/downloads.php'
     },
-
-    // --- برامج المكتب (8 برامج) ---
     {
         id: 'microsoft-office',
         name: 'Microsoft 365 / Office',
@@ -289,8 +286,6 @@ const DEFAULT_PROGRAMS = [
         officialUrl: 'https://www.foxit.com/pdf-reader/',
         downloadUrl: 'https://www.foxit.com/downloads/'
     },
-
-    // --- التصميم والرسوميات (8 برامج) ---
     {
         id: 'photoshop',
         name: 'Adobe Photoshop',
@@ -371,8 +366,6 @@ const DEFAULT_PROGRAMS = [
         officialUrl: 'https://www.canva.com/',
         downloadUrl: 'https://www.canva.com/download/windows/'
     },
-
-    // --- المتصفحات والإنترنت (7 برامج) ---
     {
         id: 'google-chrome',
         name: 'Google Chrome',
@@ -443,8 +436,6 @@ const DEFAULT_PROGRAMS = [
         officialUrl: 'https://www.qbittorrent.org/',
         downloadUrl: 'https://www.qbittorrent.org/download'
     },
-
-    // --- البرمجة والتطوير (7 برامج) ---
     {
         id: 'vscode',
         name: 'Visual Studio Code',
@@ -515,8 +506,6 @@ const DEFAULT_PROGRAMS = [
         officialUrl: 'https://www.docker.com/products/docker-desktop/',
         downloadUrl: 'https://www.docker.com/products/docker-desktop/'
     },
-
-    // --- الأمن والصيانة والملفات (6 برامج) ---
     {
         id: '7-zip',
         name: '7-Zip',
@@ -577,8 +566,6 @@ const DEFAULT_PROGRAMS = [
         officialUrl: 'https://www.bleachbit.org/',
         downloadUrl: 'https://www.bleachbit.org/download'
     },
-
-    // --- الصوتيات والمحاكيات (6 برامج) ---
     {
         id: 'vlc-player',
         name: 'VLC Media Player',
@@ -1020,9 +1007,11 @@ function handleTerminalCommand(event) {
 }
 
 /* =====================================================================
-   5. المشهد الخلفي ثلاثي الأبعاد التفاعلي (Three.js)
+   5. المشهد الخلفي ثلاثي الأبعاد التفاعلي (Three.js) مع كواكب دائرية
    ===================================================================== */
 let scene, camera, renderer, coreMesh, outerRing, particleSystem, gridHelper;
+let shootingPlanets = [];
+let nextPlanetSpawnTime = 0;
 let boostMultiplier = 1;
 let paletteIndex = 0;
 let targetCamZ = 14;
@@ -1035,6 +1024,56 @@ const PALETTES = [
     { core: 0x9d00ff, ring: 0x00f3ff, particles: 0xff2a6d },
     { core: 0x00ff9d, ring: 0x00f3ff, particles: 0xffb800 }
 ];
+
+function createCirclePlanetTexture() {
+    const size = 64;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.85)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    return new THREE.CanvasTexture(c);
+}
+
+function spawnPassingPlanet() {
+    if (!scene) return;
+    const colors = [0x00f3ff, 0x9d00ff, 0x00ff9d, 0xffb800, 0x38bdf8];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const radius = 0.28 + Math.random() * 0.45;
+
+    const geo = new THREE.SphereGeometry(radius, 24, 24);
+    const mat = new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 0.85
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+
+    const fromRight = Math.random() > 0.5;
+    const startX = fromRight ? 18 : -18;
+    const endX = fromRight ? -18 : 18;
+    const startY = (Math.random() - 0.5) * 11;
+    const endY = startY + (Math.random() - 0.5) * 5;
+    const zPos = -1 + (Math.random() - 0.5) * 6;
+
+    mesh.position.set(startX, startY, zPos);
+    scene.add(mesh);
+
+    shootingPlanets.push({
+        mesh,
+        startX,
+        endX,
+        startY,
+        endY,
+        progress: 0,
+        speed: 0.0022 + Math.random() * 0.0022
+    });
+}
 
 function initThreeJS() {
     const canvas = document.getElementById('bg-canvas');
@@ -1073,7 +1112,7 @@ function initThreeJS() {
         outerRing.rotation.x = Math.PI / 3;
         scene.add(outerRing);
 
-        // شبكة الجسيمات الفضائية
+        // جسيمات كوكبية دائرية ناعمة
         const count = 750;
         const positions = new Float32Array(count * 3);
         for (let i = 0; i < count * 3; i += 3) {
@@ -1083,11 +1122,15 @@ function initThreeJS() {
         }
         const partGeo = new THREE.BufferGeometry();
         partGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const circleTex = createCirclePlanetTexture();
         const partMat = new THREE.PointsMaterial({
             color: PALETTES[0].particles,
-            size: 0.12,
+            size: 0.24,
+            map: circleTex,
+            alphaTest: 0.05,
             transparent: true,
-            opacity: 0.75
+            opacity: 0.85,
+            depthWrite: false
         });
         particleSystem = new THREE.Points(partGeo, partMat);
         scene.add(particleSystem);
@@ -1193,6 +1236,27 @@ function animateLoop() {
     }
     if (particleSystem) {
         particleSystem.rotation.y += 0.0008 * boostMultiplier;
+    }
+
+    const now = performance.now();
+    if (now > nextPlanetSpawnTime && shootingPlanets.length < 2) {
+        spawnPassingPlanet();
+        nextPlanetSpawnTime = now + 4500 + Math.random() * 6500;
+    }
+
+    for (let i = shootingPlanets.length - 1; i >= 0; i--) {
+        const p = shootingPlanets[i];
+        p.progress += p.speed * boostMultiplier;
+        p.mesh.position.x = p.startX + (p.endX - p.startX) * p.progress;
+        p.mesh.position.y = p.startY + (p.endY - p.startY) * p.progress + Math.sin(p.progress * Math.PI) * 0.8;
+        p.mesh.rotation.y += 0.02;
+
+        if (p.progress >= 1) {
+            scene.remove(p.mesh);
+            p.mesh.geometry.dispose();
+            p.mesh.material.dispose();
+            shootingPlanets.splice(i, 1);
+        }
     }
 
     manualRot.x *= 0.9;
